@@ -274,7 +274,7 @@ function openSingle(i){setPage('study');renderTicket([i],`Вопрос № ${i+1
 async function callAI(userAnswer,correctAnswer){  
  // HTTP-заголовки допускают только ASCII/ByteString. Проверяем ключ до fetch,
  // чтобы вместо непонятной ошибки браузера показать причину.
- const endpoint = 'ohrana-truda-api.tyotyasimpla0120.workers.dev';
+ const endpoint = 'https://ohrana-truda-api.tyotyasimpla0120.workers.dev';
  const model=(settings.model||'openai/gpt-oss-120b').trim();
  const prompt=`Ты строгий, но справедливый экзаменатор по охране труда в Республике Беларусь. Сравни ответ студента с эталоном. Оцени именно смысл, а не совпадение формулировок. Не засчитывай выдуманные или противоречащие эталону сведения. Учитывай важные определения, классификации, этапы, условия и меры безопасности. Если вопрос содержит несколько обязательных частей, проверь каждую.
 ЭТАЛОН:
