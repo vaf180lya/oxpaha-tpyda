@@ -271,13 +271,10 @@ function drawTicket(){
  ticketNumber++;renderTicket(chosen,`Билет № ${ticketNumber}`);
 }
 function openSingle(i){setPage('study');renderTicket([i],`Вопрос № ${i+1}`);window.scrollTo({top:0,behavior:'smooth'});}
-async function callAI(userAnswer,correctAnswer){
- if(!settings.key)throw new Error('Сначала добавь API-ключ в настройках.');
+async function callAI(userAnswer,correctAnswer){  
  // HTTP-заголовки допускают только ASCII/ByteString. Проверяем ключ до fetch,
  // чтобы вместо непонятной ошибки браузера показать причину.
- if(/[^\x00-\x7F]/.test(settings.key))throw new Error('В API-ключе обнаружены русские или другие не-ASCII символы. Удали ключ из поля и вставь его заново напрямую из Groq Console. Ключ обычно начинается с gsk_. Не копируй подпись «API key» и не вводи кириллическую «О» вместо латинской «O».');
- if(/[\r\n]/.test(settings.key))throw new Error('В API-ключ попал перенос строки. Вставь ключ одной строкой.');
- const endpoint=(settings.endpoint||'https://api.groq.com/openai/v1/chat/completions').trim();
+ const endpoint = 'https://ohrana-truda-api.tyotyasimla0120.workers.dev';
  const model=(settings.model||'openai/gpt-oss-120b').trim();
  const prompt=`Ты строгий, но справедливый экзаменатор по охране труда в Республике Беларусь. Сравни ответ студента с эталоном. Оцени именно смысл, а не совпадение формулировок. Не засчитывай выдуманные или противоречащие эталону сведения. Учитывай важные определения, классификации, этапы, условия и меры безопасности. Если вопрос содержит несколько обязательных частей, проверь каждую.
 ЭТАЛОН:
@@ -287,7 +284,19 @@ ${userAnswer}
 Верни только JSON следующей структуры:
 {"score":0,"verdict":"correct|partial|wrong","what_correct":"что студент указал верно","missing":"что конкретно пропущено или ошибочно","add":"что нужно добавить, чтобы ответ стал полным","model_answer":"краткий полный ответ по эталону"}
 score — целое от 0 до 100. correct только если ответ по существу полный (85+); partial если часть верна, но важные элементы пропущены (50–84); wrong если ответ в основном неверен или почти не раскрывает вопрос (0–49). Пиши по-русски, кратко и предметно. Не выдумывай факты вне эталона.`;
- const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+settings.key},body:JSON.stringify({model,messages:[{role:'system',content:'Ты проверяешь учебные ответы. Возвращай только корректный JSON.'},{role:'user',content:prompt}],temperature:0.15,max_tokens:900})});
+ const res=await fetch(endpoint,{
+ method:'POST',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({
+  model,
+  messages:[
+   {role:'system',content:'Ты проверяешь учебные ответы. Возвращай только корректный JSON.'},
+   {role:'user',content:prompt}
+  ],
+  temperature:0.15,
+  max_tokens:900
+ })
+});
  const data=await res.json().catch(()=>({}));
  if(!res.ok)throw new Error(data.error?.message||`Ошибка API: HTTP ${res.status}`);
  let content=data.choices?.[0]?.message?.content||'';
